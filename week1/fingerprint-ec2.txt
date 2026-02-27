@@ -1,0 +1,44 @@
+======================================
+ FINGERPRINT: ec2-gpu
+ Date: Fri Feb 27 08:10:41 UTC 2026
+======================================
+
+--- OS IDENTITY ---
+PRETTY_NAME="Ubuntu 24.04.4 LTS"
+NAME="Ubuntu"
+VERSION_ID="24.04"
+VERSION="24.04.4 LTS (Noble Numbat)"
+VERSION_CODENAME=noble
+ID=ubuntu
+ID_LIKE=debian
+HOME_URL="https://www.ubuntu.com/"
+SUPPORT_URL="https://help.ubuntu.com/"
+BUG_REPORT_URL="https://bugs.launchpad.net/ubuntu/"
+PRIVACY_POLICY_URL="https://www.ubuntu.com/legal/terms-and-policies/privacy-policy"
+UBUNTU_CODENAME=noble
+LOGO=ubuntu-logo
+
+--- KERNEL ---
+6.14.0-1013-aws
+
+--- PACKAGE MANAGER ---
+Debian/APT system detected
+apt 2.8.3 (amd64)
+Installed packages: 996
+Repositories:
+
+--- INIT SYSTEM ---
+systemd
+
+--- SERVICE MANAGER ---
+systemd 255 (255.4-1ubuntu8.12)
+
+--- HARDWARE ---
+32
+CPU cores
+Mem:           124Gi       2.3Gi       122Gi        15Mi       1.0Gi       122Gi
+/dev/root       123G   55G   69G  45% /
+
+--- GPU FLEET ---
+name, memory.total [MiB]
+NVIDIA A10G, 23028 MiB
