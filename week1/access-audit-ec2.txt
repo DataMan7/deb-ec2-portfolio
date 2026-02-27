@@ -1,0 +1,76 @@
+============================================
+ ACCESS CONTROL VERIFICATION REPORT
+  Fri Feb 27 08:53:08 UTC 2026
+============================================
+
+--- Model Weights Access (should be: alice YES, bob NO, carol YES) ---
+Testing: alice reads model weights... FAIL
+  Expected: allow, Got exit code: 1
+  Output: cat: /srv/turing-lab/model-weights/model_v2.1.bin: Permission denied
+Testing: bob reads model weights... PASS (correctly denied)
+Testing: carol reads model weights... FAIL
+  Expected: allow, Got exit code: 1
+  Output: cat: /srv/turing-lab/model-weights/model_v2.1.bin: Permission denied
+
+--- Training Config Access (should be: all YES) ---
+Testing: bob reads configs... FAIL
+  Expected: allow, Got exit code: 1
+  Output: cat: /srv/turing-lab/training-configs/run_001.cfg: Permission denied
+Testing: alice reads configs... FAIL
+  Expected: allow, Got exit code: 1
+  Output: cat: /srv/turing-lab/training-configs/run_001.cfg: Permission denied
+Testing: carol reads configs... FAIL
+  Expected: allow, Got exit code: 1
+  Output: cat: /srv/turing-lab/training-configs/run_001.cfg: Permission denied
+
+--- Write Tests ---
+Testing: bob writes to configs... FAIL
+  Expected: allow, Got exit code: 1
+  Output: touch: cannot touch '/srv/turing-lab/training-configs/bob_test.tmp': Permission denied
+Testing: alice writes to configs (should fail)... PASS (correctly denied)
+
+--- ACL Verification ---
+Model weights ACL:
+# file: srv/turing-lab/model-weights/
+# owner: root
+# group: ai_researchers
+# flags: -s-
+user::rwx
+group::r-x
+group:security_audit:r-x
+mask::r-x
+other::---
+default:user::rwx
+
+Training configs ACL:
+# file: srv/turing-lab/training-configs/
+# owner: root
+# group: ml_engineers
+# flags: -s-
+user::rwx
+group::rwx
+group:ai_researchers:r-x
+group:security_audit:r-x
+mask::rwx
+other::---
+
+Public docs ACL:
+# file: srv/turing-lab/public-docs/
+# owner: root
+# group: ml_engineers
+# flags: -s-
+user::rwx
+group::rwx
+group:ai_researchers:rwx
+mask::rwx
+other::r-x
+default:user::rwx
+
+--- Directory Permissions Check ---
+total 28
+drwx------  6 root root           4096 Feb 27 08:51 .
+drwxr-xr-x  3 root root           4096 Feb 27 08:51 ..
+drwxr-s---  2 root security_audit 4096 Feb 27 08:51 audit-logs
+drwxr-s---+ 2 root ai_researchers 4096 Feb 27 08:51 model-weights
+drwxrwsr-x+ 2 root ml_engineers   4096 Feb 27 08:51 public-docs
+drwxrws---+ 2 root ml_engineers   4096 Feb 27 08:51 training-configs
