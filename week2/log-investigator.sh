@@ -1,44 +1,48 @@
 #!/bin/bash
-# =====================================================
-# TURING LOG INVESTIGATOR
+# ============================================================
+# TURING LOG INVESTIGATOR — FIXED v2
 # Usage: ./log-investigator.sh [service] [hours-back]
-# =====================================================
+# Works on: Ubuntu local + EC2 NVIDIA GPU VMI
+# ============================================================
 SERVICE=${1:-ai-coordinator}
 HOURS=${2:-6}
-SINCE_TIME=$(date -d "$HOURS hours ago" '+%Y-%m-%d %H:%M:%S')
+SCRIPT_DIR=$(dirname "$(realpath "$0")")
+SINCE_TIME=$(date -d "$HOURS hours ago" '+%Y-%m-%d %H:%M:%S' 2>/dev/null \
+             || date -v-${HOURS}H '+%Y-%m-%d %H:%M:%S')
 
-echo "================================================"
+echo '================================================'
 echo " LOG INVESTIGATION: $SERVICE"
 echo " Window: last $HOURS hours (since $SINCE_TIME)"
-echo "================================================"
+echo '================================================'
 echo ''
 
 echo '--- CRITICAL EVENTS (errors + warnings) ---'
-sudo journalctl -u $SERVICE --since "$SINCE_TIME" -p warning --no-pager 2>/dev/null | head -30
+sudo journalctl -u "$SERVICE" --since "$SINCE_TIME" -p warning --no-pager 2>/dev/null \
+  | head -30 || echo 'No warning/error events in window'
 
 echo ''
-echo '--- SERVICE RESTARTS IN WINDOW ---'
-sudo journalctl -u $SERVICE --since "$SINCE_TIME" --no-pager 2>/dev/null | grep -i 'start\|restart\|stop\|exit' | head -20
+echo '--- SERVICE LIFECYCLE (starts, stops, restarts) ---'
+sudo journalctl -u "$SERVICE" --since "$SINCE_TIME" --no-pager 2>/dev/null \
+  | grep -iE 'start|restart|stop|exit|kill|fail' | head -20
 
 echo ''
-echo '--- AUTHENTICATION EVENTS ---'
-sudo journalctl --since "$SINCE_TIME" _SYSTEMD_UNIT=ssh.service --no-pager 2>/dev/null | grep -i 'failed\|accepted\|disconnect' | head -20
+echo '--- KERNEL EVENTS (OOM kills, disk errors) ---'
+sudo journalctl -k --since "$SINCE_TIME" --no-pager 2>/dev/null \
+  | grep -iE 'oom|killed|error|disk|ext4|xfs|nvme|i/o' | head -10 \
+  || echo 'No kernel events found'
 
 echo ''
-echo '--- DISK EVENTS ---'
-sudo journalctl --since "$SINCE_TIME" -k --no-pager 2>/dev/null | grep -i 'disk\|ext4\|xfs\|i/o error' | head -10
+echo '--- SSH / AUTH EVENTS ---'
+sudo journalctl --since "$SINCE_TIME" _SYSTEMD_UNIT=ssh.service --no-pager 2>/dev/null \
+  | grep -iE 'failed|accepted|disconnect|invalid' | head -15 \
+  || sudo grep -i 'failed\|invalid' /var/log/auth.log 2>/dev/null | tail -10
 
 echo ''
-echo '--- TIMELINE OF ALL SERVICE EVENTS ---'
-sudo journalctl -u $SERVICE --since "$SINCE_TIME" --no-pager -o short-precise 2>/dev/null | tail -40
+echo '--- FULL TIMELINE (last 40 events for this service) ---'
+sudo journalctl -u "$SERVICE" --since "$SINCE_TIME" --no-pager -o short-precise 2>/dev/null \
+  | tail -40
 
 echo ''
-echo '--- STRUCTURED JSON EXPORT (last 10 events) ---'
-sudo journalctl -u $SERVICE -n 10 -o json 2>/dev/null | python3 -c '
-import json,sys
-for line in sys.stdin:
-  try:
-    e = json.loads(line)
-    print(f"{e.get(\"__REALTIME_TIMESTAMP\",\"?\")}: {e.get(\"MESSAGE\",\"\")}")
-  except: pass
-'
+echo '--- STRUCTURED JSON (last 10 events, parsed) ---'
+sudo journalctl -u "$SERVICE" -n 10 -o json 2>/dev/null \
+  | python3 "$SCRIPT_DIR/parse_journal.py"
