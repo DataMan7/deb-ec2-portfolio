@@ -1,24 +1,24 @@
 #!/bin/bash
-# Simulates an AI training process with various behaviors
 MODE=${1:-normal}
 LOG=/tmp/ai-trainer.log
 
 echo "[$(date)] AI Trainer PID $$ starting in mode: $MODE" >> $LOG
 
 if [ "$MODE" = 'hog' ]; then
-  # CPU HOG MODE — simulates runaway process
-  echo "[$(date)] WARNING: Entering high-load training mode" >> $LOG
+  echo "[$(date)] WARNING: Entering high-load mode" >> $LOG
   while true; do
-    echo "[$(date)] Processing batch... GPU utilization: $((RANDOM % 100))%" >> $LOG
-    # Busy loop with a brief sleep to avoid completely locking terminal
+    # awk instead of bc — works on EC2 without bc installed
+    UTIL=$(awk 'BEGIN{srand(); printf "%d", rand()*100}')
+    echo "[$(date)] Batch processed. GPU util: ${UTIL}%" >> $LOG
     for i in $(seq 1 10000); do echo $i > /dev/null; done
     sleep 0.1
   done
 else
-  # NORMAL MODE — healthy process
   EPOCH=1
   while true; do
-    echo "[$(date)] Epoch $EPOCH complete. Loss: $(echo 'scale=4; 1/'$EPOCH | bc)" >> $LOG
+    # awk replaces bc for loss calculation
+    LOSS=$(awk "BEGIN{printf \"%.4f\", 1/$EPOCH}")
+    echo "[$(date)] Epoch $EPOCH done. Loss: $LOSS" >> $LOG
     EPOCH=$((EPOCH + 1))
     sleep 5
   done
