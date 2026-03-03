@@ -1,0 +1,12 @@
+/var/log/turing/*.log {
+    daily
+    rotate 14
+    compress
+    delaycompress
+    missingok
+    notifempty
+    create 0640 turing turing
+    postrotate
+        systemctl reload turing-coordinator 2>/dev/null || true
+    endscript
+}

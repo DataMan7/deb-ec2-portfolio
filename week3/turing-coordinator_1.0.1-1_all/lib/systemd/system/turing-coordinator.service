@@ -1,0 +1,17 @@
+[Unit]
+Description=Turing AI Training Coordinator
+After=network.target
+[Service]
+Type=simple
+User=turing
+Group=turing
+EnvironmentFile=-/etc/turing/coordinator.conf
+ExecStart=/usr/bin/turing-coordinator
+Restart=always
+RestartSec=5
+StartLimitBurst=3
+StartLimitIntervalSec=60
+StandardOutput=append:/var/log/turing/coordinator.log
+StandardError=append:/var/log/turing/coordinator.log
+[Install]
+WantedBy=multi-user.target
