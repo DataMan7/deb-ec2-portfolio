@@ -1,0 +1,5 @@
+#!/bin/sh
+set -e
+if systemctl is-active turing-coordinator >/dev/null 2>&1; then
+  systemctl stop turing-coordinator
+fi

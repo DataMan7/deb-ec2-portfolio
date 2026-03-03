@@ -1,0 +1,13 @@
+#!/bin/bash
+VERSION='1.0.0'
+CONFIG='/etc/turing/coordinator.conf'
+LOG='/var/log/turing/coordinator.log'
+log() { echo "[$(date '+%Y-%m-%d %H:%M:%S')] [$1] $2" >> $LOG; }
+[ ! -f "$CONFIG" ] && log ERROR "Config $CONFIG not found" && exit 1
+source $CONFIG
+log INFO "Coordinator v$VERSION fleet=$FLEET_SIZE"
+JOB=1
+while true; do
+  log INFO "Job #$JOB -> $FLEET_SIZE nodes"
+  JOB=$((JOB+1)); sleep ${DISPATCH_INTERVAL:-10}
+done

@@ -1,0 +1,11 @@
+Package: turing-coordinator
+Version: 1.0.0-1
+Architecture: all
+Maintainer: Turing Ops <ops@turing.com>
+Depends: bash (>= 4.0), coreutils (>= 8.0)
+Recommends: strace, htop
+Section: misc
+Priority: optional
+Description: Turing AI Training Job Coordinator
+ Manages and dispatches AI training jobs across Turing GPU fleet.
+ Supports dynamic scaling and job recovery.

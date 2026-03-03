@@ -1,0 +1,13 @@
+#!/bin/sh
+set -e
+# Create system user (idempotent)
+if ! id -u turing >/dev/null 2>&1; then
+  useradd -r -s /bin/false -d /nonexistent -c 'Turing Service' turing
+fi
+mkdir -p /var/log/turing
+chown turing:turing /var/log/turing
+chmod 750 /var/log/turing
+systemctl daemon-reload
+systemctl enable turing-coordinator
+systemctl start turing-coordinator
+echo 'turing-coordinator installed and running.'

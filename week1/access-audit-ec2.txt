@@ -1,6 +1,6 @@
 ============================================
  ACCESS CONTROL VERIFICATION REPORT
-  Fri Feb 27 08:53:08 UTC 2026
+  Fri Feb 27 16:29:21 UTC 2026
 ============================================
 
 --- Model Weights Access (should be: alice YES, bob NO, carol YES) ---
@@ -37,40 +37,32 @@ Model weights ACL:
 # flags: -s-
 user::rwx
 group::r-x
-group:security_audit:r-x
-mask::r-x
 other::---
-default:user::rwx
+
 
 Training configs ACL:
 # file: srv/turing-lab/training-configs/
 # owner: root
 # group: ml_engineers
-# flags: -s-
 user::rwx
-group::rwx
-group:ai_researchers:r-x
-group:security_audit:r-x
-mask::rwx
+group::---
 other::---
+
 
 Public docs ACL:
 # file: srv/turing-lab/public-docs/
 # owner: root
-# group: ml_engineers
-# flags: -s-
+# group: root
 user::rwx
-group::rwx
-group:ai_researchers:rwx
-mask::rwx
-other::r-x
-default:user::rwx
+group::---
+other::---
+
 
 --- Directory Permissions Check ---
-total 28
-drwx------  6 root root           4096 Feb 27 08:51 .
-drwxr-xr-x  3 root root           4096 Feb 27 08:51 ..
-drwxr-s---  2 root security_audit 4096 Feb 27 08:51 audit-logs
-drwxr-s---+ 2 root ai_researchers 4096 Feb 27 08:51 model-weights
-drwxrwsr-x+ 2 root ml_engineers   4096 Feb 27 08:51 public-docs
-drwxrws---+ 2 root ml_engineers   4096 Feb 27 08:51 training-configs
+total 24
+drwx------ 6 root root           4096 Feb 27 09:16 .
+drwxr-xr-x 3 root root           4096 Feb 27 09:16 ..
+drwx------ 2 root root           4096 Feb 27 09:16 audit-logs
+drwxr-s--- 2 root ai_researchers 4096 Feb 27 09:16 model-weights
+drwx------ 2 root root           4096 Feb 27 09:16 public-docs
+drwx------ 2 root ml_engineers   4096 Feb 27 09:16 training-configs
