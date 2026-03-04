@@ -1,0 +1,6 @@
+#!/bin/sh
+if [ "$1" = "purge" ]; then
+    rm -rf /var/log/turing
+    userdel turing 2>/dev/null || true
+    groupdel turing 2>/dev/null || true
+fi
