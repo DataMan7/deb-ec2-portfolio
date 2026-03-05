@@ -1,0 +1,68 @@
+================================
+ TURING NODE SECURITY AUDIT
+ Thu Mar  5 09:05:40 UTC 2026
+================================
+
+--- FIREWALL ---
+Status: active
+Logging: on (low)
+Default: deny (incoming), allow (outgoing), deny (routed)
+New profiles: skip
+
+To                         Action      From
+--                         ------      ----
+22/tcp                     ALLOW IN    Anywhere                   # SSH management
+8080                       ALLOW IN    10.0.0.0/8                 # Coordinator API
+9090                       ALLOW IN    192.168.0.0/16             # Prometheus metrics
+22/tcp (v6)                ALLOW IN    Anywhere (v6)              # SSH management
+
+443/tcp                    ALLOW OUT   Anywhere                  
+80/tcp                     ALLOW OUT   Anywhere                  
+443/tcp (v6)               ALLOW OUT   Anywhere (v6)             
+80/tcp (v6)                ALLOW OUT   Anywhere (v6)             
+
+
+--- SSH HARDENING ---
+# Turing SSH Hardening
+PermitRootLogin no
+PasswordAuthentication no
+PubkeyAuthentication yes
+MaxAuthTries 3
+LoginGraceTime 30
+ClientAliveInterval 300
+ClientAliveCountMax 2
+
+--- FAIL2BAN ---
+Status for the jail: sshd
+|- Filter
+|  |- Currently failed:	0
+|  |- Total failed:	0
+|  `- Journal matches:	_SYSTEMD_UNIT=sshd.service + _COMM=sshd
+`- Actions
+   |- Currently banned:	0
+   |- Total banned:	0
+   `- Banned IP list:	
+
+--- SUDO USERS ---
+/etc/sudoers:root	ALL=(ALL:ALL) ALL
+/etc/sudoers:%admin ALL=(ALL) ALL
+/etc/sudoers:%sudo	ALL=(ALL:ALL) ALL
+/etc/sudoers.d/90-cloud-init-users:ubuntu ALL=(ALL) NOPASSWD:ALL
+
+--- LISTENING PORTS ---
+tcp   LISTEN 0      4096        127.0.0.53%lo:53         0.0.0.0:*    users:(("systemd-resolve",pid=910,fd=15))                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      
+tcp   LISTEN 0      4096           127.0.0.54:53         0.0.0.0:*    users:(("systemd-resolve",pid=910,fd=17))                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      
+tcp   LISTEN 0      511             127.0.0.1:6379       0.0.0.0:*    users:(("redis-server",pid=1021,fd=6))                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         
+tcp   LISTEN 0      200             127.0.0.1:5432       0.0.0.0:*    users:(("postgres",pid=1416,fd=6))                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             
+tcp   LISTEN 0      4096            127.0.0.1:11434      0.0.0.0:*    users:(("ollama",pid=1012,fd=3))                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               
+tcp   LISTEN 0      4096              0.0.0.0:22         0.0.0.0:*    users:(("sshd",pid=1974,fd=3),("systemd",pid=1,fd=185))                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        
+tcp   LISTEN 0      4096              0.0.0.0:111        0.0.0.0:*    users:(("rpcbind",pid=909,fd=4),("systemd",pid=1,fd=259))                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      
+tcp   LISTEN 0      511               0.0.0.0:80         0.0.0.0:*    users:(("nginx",pid=1137,fd=5),("nginx",pid=1135,fd=5),("nginx",pid=1134,fd=5),("nginx",pid=1132,fd=5),("nginx",pid=1131,fd=5),("nginx",pid=1130,fd=5),("nginx",pid=1128,fd=5),("nginx",pid=1127,fd=5),("nginx",pid=1126,fd=5),("nginx",pid=1125,fd=5),("nginx",pid=1124,fd=5),("nginx",pid=1123,fd=5),("nginx",pid=1119,fd=5),("nginx",pid=1113,fd=5),("nginx",pid=1110,fd=5),("nginx",pid=1109,fd=5),("nginx",pid=1107,fd=5),("nginx",pid=1106,fd=5),("nginx",pid=1105,fd=5),("nginx",pid=1102,fd=5),("nginx",pid=1101,fd=5),("nginx",pid=1097,fd=5),("nginx",pid=1096,fd=5),("nginx",pid=1095,fd=5),("nginx",pid=1094,fd=5),("nginx",pid=1093,fd=5),("nginx",pid=1092,fd=5),("nginx",pid=1091,fd=5),("nginx",pid=1090,fd=5),("nginx",pid=1089,fd=5),("nginx",pid=1087,fd=5),("nginx",pid=1086,fd=5),("nginx",pid=1083,fd=5))
+tcp   LISTEN 0      2048              0.0.0.0:8001       0.0.0.0:*    users:(("python",pid=1045,fd=13))                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              
+tcp   LISTEN 0      4096                 [::]:22            [::]:*    users:(("sshd",pid=1974,fd=4),("systemd",pid=1,fd=187))                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        
+tcp   LISTEN 0      4096                 [::]:111           [::]:*    users:(("rpcbind",pid=909,fd=6),("systemd",pid=1,fd=261))                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      
+tcp   LISTEN 0      511                 [::1]:6379          [::]:*    users:(("redis-server",pid=1021,fd=7))                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         
+
+--- RECENT FAILED AUTH ---
+Mar 04 14:07:09 ip-172-31-39-134 sshd[24346]: Invalid user  from 142.93.96.43 port 40542
+Mar 04 14:07:17 ip-172-31-39-134 sshd[24346]: Connection closed by invalid user  142.93.96.43 port 40542 [preauth]
