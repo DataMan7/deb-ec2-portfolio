@@ -1,0 +1,53 @@
+name: Build and Publish Debian Package
+on:
+  push:
+    branches: [ main ]
+    paths: [ 'week3/**', '.github/workflows/build-deb.yml' ]
+  pull_request:
+    branches: [ main ]
+env:
+  PKG_NAME: turing-coordinator
+jobs:
+  build:
+    name: Build .deb Package
+    runs-on: ubuntu-latest
+    container:
+      image: debian:bookworm
+    steps:
+    - uses: actions/checkout@v4
+    - name: Install build tools
+      run: apt-get update && apt-get install -y build-essential debhelper lintian dpkg-dev
+    - name: Build .deb
+      run: |
+        cd week3
+        dpkg-deb --build --root-owner-group turing-coordinator_1.0.1-1_all
+        ls -lh *.deb
+    - name: Lint package
+      run: lintian week3/turing-coordinator_1.0.1-1_all.deb
+    - name: Test install
+      run: |
+        apt-get install -y ./week3/turing-coordinator_1.0.1-1_all.deb 2>/dev/null || apt-get install -f -y
+        dpkg -l turing-coordinator
+        test -f /usr/local/bin/turing-coordinator && echo 'BINARY OK'
+        test -f /etc/turing/coordinator.conf && echo 'CONFIG OK'
+    - name: Upload artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: debian-package
+        path: week3/*.deb
+        retention-days: 90
+  docker-build:
+    name: Build Container Image
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+    - uses: actions/checkout@v4
+    - name: Download .deb
+      uses: actions/download-artifact@v4
+      with:
+        name: debian-package
+        path: week4/
+    - name: Build Docker image
+      run: |
+        cp week4/*.deb week4/
+        cd week4 && docker build -t turing/coordinator:1.0.1 .
