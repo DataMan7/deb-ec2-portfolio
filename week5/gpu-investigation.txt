@@ -1,0 +1,84 @@
+=== GPU BOTTLENECK INVESTIGATION ===
+
+--- GPU UTILIZATION ---
+index, name, utilization.gpu [%], utilization.memory [%], memory.used [MiB], memory.total [MiB]
+0, NVIDIA A10G, 0 %, 0 %, 0 MiB, 23028 MiB
+
+--- CPU FEEDING THE GPU? ---
+top - 09:36:27 up  1:15,  2 users,  load average: 0.03, 0.03, 0.00
+Tasks: 445 total,   1 running, 444 sleeping,   0 stopped,   0 zombie
+%Cpu(s):  0.0 us,  0.3 sy,  0.0 ni, 99.7 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st 
+MiB Mem : 127426.4 total, 124295.4 free,   2377.8 used,   1851.1 buff/cache     
+MiB Swap:      0.0 total,      0.0 free,      0.0 used. 125048.5 avail Mem 
+
+    PID USER      PR  NI    VIRT    RES    SHR S  %CPU  %MEM     TIME+ COMMAND
+  11945 ubuntu    20   0   12336   5324   3276 R   9.1   0.0   0:00.02 top
+      1 root      20   0   23368  13104   8752 S   0.0   0.0   0:05.46 systemd
+      2 root      20   0       0      0      0 S   0.0   0.0   0:00.01 kthreadd
+      3 root      20   0       0      0      0 S   0.0   0.0   0:00.00 pool_wo+
+      4 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker+
+      5 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker+
+      6 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker+
+      7 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker+
+
+--- DISK I/O (data loading bottleneck?) ---
+
+Device            r/s     rkB/s   rrqm/s  %rrqm r_await rareq-sz     w/s     wkB/s   wrqm/s  %wrqm w_await wareq-sz     d/s     dkB/s   drqm/s  %drqm d_await dareq-sz     f/s f_await  aqu-sz  %util
+loop0            0.00      0.00     0.00   0.00    0.00     0.00    0.00      0.00     0.00   0.00    0.00     0.00    0.00      0.00     0.00   0.00    0.00     0.00    0.00    0.00    0.00   0.00
+loop1            0.00      0.00     0.00   0.00    0.00     0.00    0.00      0.00     0.00   0.00    0.00     0.00    0.00      0.00     0.00   0.00    0.00     0.00    0.00    0.00    0.00   0.00
+loop2            0.00      0.00     0.00   0.00    0.00     0.00    0.00      0.00     0.00   0.00    0.00     0.00    0.00      0.00     0.00   0.00    0.00     0.00    0.00    0.00    0.00   0.00
+loop3            0.00      0.00     0.00   0.00    0.00     0.00    0.00      0.00     0.00   0.00    0.00     0.00    0.00      0.00     0.00   0.00    0.00     0.00    0.00    0.00    0.00   0.00
+loop4            0.00      0.00     0.00   0.00    0.00     0.00    0.00      0.00     0.00   0.00    0.00     0.00    0.00      0.00     0.00   0.00    0.00     0.00    0.00    0.00    0.00   0.00
+loop5            0.00      0.00     0.00   0.00    0.00     0.00    0.00      0.00     0.00   0.00    0.00     0.00    0.00      0.00     0.00   0.00    0.00     0.00    0.00    0.00    0.00   0.00
+loop6            0.00      0.00     0.00   0.00    0.00     0.00    0.00      0.00     0.00   0.00    0.00     0.00    0.00      0.00     0.00   0.00    0.00     0.00    0.00    0.00    0.00   0.00
+loop7            0.00      0.00     0.00   0.00    0.00     0.00    0.00      0.00     0.00   0.00    0.00     0.00    0.00      0.00     0.00   0.00    0.00     0.00    0.00    0.00    0.00   0.00
+nvme0n1          0.00      0.00     0.00   0.00    0.00     0.00    0.00      0.00     0.00   0.00    0.00     0.00    0.00      0.00     0.00   0.00    0.00     0.00    0.00    0.00    0.00   0.00
+nvme1n1          0.00      0.00     0.00   0.00    0.00     0.00    0.00      0.00     0.00   0.00    0.00     0.00    0.00      0.00     0.00   0.00    0.00     0.00    0.00    0.00    0.00   0.00
+nvme2n1          0.00      0.00     0.00   0.00    0.00     0.00    0.00      0.00     0.00   0.00    0.00     0.00    0.00      0.00     0.00   0.00    0.00     0.00    0.00    0.00    0.00   0.00
+
+
+
+--- NETWORK (data from NFS/S3?) ---
+Netid Recv-Q Send-Q Local Address:Port  Peer Address:Port Process
+tcp   0      0      172.31.39.134:22   18.206.107.29:58124       
+tcp   0      704    172.31.39.134:22    105.165.2.95:60410       
+
+--- TRAINING PROCESS ---
+ubuntu      1045  0.0  0.0 218448 98780 ?        Ssl  08:20   0:02 /home/ubuntu/watoto-na-codi/venv/bin/python api/main.py
+root        1001  0.0  0.0 633296 41844 ?        Ssl  08:20   0:01 /usr/bin/python3 /usr/bin/fail2ban-server -xf start
+root        1006  0.0  0.0  32568 19904 ?        Ss   08:20   0:00 /usr/bin/python3 /usr/bin/networkd-dispatcher --run-startup-triggers
+root        1220  0.0  0.0 110048 22624 ?        Ssl  08:20   0:00 /usr/bin/python3 /usr/share/unattended-upgrades/unattended-upgrade-shutdown --wait-for-signal
+
+--- MEMORY PRESSURE ---
+               total        used        free      shared  buff/cache   available
+Mem:           124Gi       2.3Gi       121Gi        16Mi       1.8Gi       122Gi
+Swap:             0B          0B          0B
+procs -----------memory---------- ---swap-- -----io---- -system-- -------cpu-------
+ r  b   swpd   free   buff  cache   si   so    bi    bo   in   cs us sy id wa st gu
+ 0  0      0 127274964  83104 1813460    0    0   346   166  643    0  0  0 100  0  0  0
+ 0  0      0 127273544  83104 1814236    0    0     0     0  511  306  0  0 100  0  0  0
+ 0  0      0 127273544  83104 1814236    0    0     0     0  419  213  0  0 100  0  0  0
+
+--- IRQ DISTRIBUTION (interrupt balance across CPUs) ---
+           CPU0       CPU1       CPU2       CPU3       CPU4       CPU5       CPU6       CPU7       CPU8       CPU9       CPU10      CPU11      CPU12      CPU13      CPU14      CPU15      CPU16      CPU17      CPU18      CPU19      CPU20      CPU21      CPU22      CPU23      CPU24      CPU25      CPU26      CPU27      CPU28      CPU29      CPU30      CPU31      
+  0:        188          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0  IO-APIC   0-edge      timer
+  1:          0          0          0         10          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0  IO-APIC   1-edge      i8042
+  4:          0          0          0          0          0          0          0        661          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0  IO-APIC   4-edge      ttyS0
+  8:          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0  IO-APIC   8-edge      rtc0
+  9:          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0  IO-APIC   9-fasteoi   acpi
+ 12:          0          0          0          0          0          0          0          0          0          0          0          0          0          1          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0        153  IO-APIC  12-edge      i8042
+ 24:          0          0         20         30          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0 PCI-MSIX-0000:00:04.0   0-edge      nvme0q0
+ 25:          0          0          0          0         79          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0         30          0          0          0          0          0 PCI-MSIX-0000:00:1f.0   0-edge      nvme2q0
+ 26:          0          8          0          0          0         42          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0 PCI-MSIX-0000:00:1d.0   0-edge      nvme1q0
+ 27:          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0      24063          0          0          0          0          0          0          0          0 PCI-MSIX-0000:00:04.0   1-edge      nvme0q1
+ 28:          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0      27072 PCI-MSIX-0000:00:04.0   2-edge      nvme0q2
+ 29:          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0 PCI-MSIX-0000:00:1f.0   1-edge      nvme2q1
+ 30:          0          3          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0 PCI-MSIX-0000:00:1f.0   2-edge      nvme2q2
+ 31:          0          0         24          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0 PCI-MSIX-0000:00:1f.0   3-edge      nvme2q3
+Linux 6.14.0-1013-aws (ip-172-31-39-134) 	03/05/26 	_x86_64_	(32 CPU)
+
+09:36:31     CPU    intr/s
+09:36:32     all    606.00
+09:36:33     all    409.00
+09:36:34     all    366.00
+Average:     all    460.33
