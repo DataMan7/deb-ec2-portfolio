@@ -2,21 +2,14 @@
 VERSION='1.0.0'
 CONFIG='/etc/turing/coordinator.conf'
 LOG='/var/log/turing/coordinator.log'
-
-log() { 
-    echo "[$(date '+%Y-%m-%d %H:%M:%S')] [$1] $2" >> $LOG 
-}
-
-# Ensure log directory exists (defensive programming)
+log() { echo "[$(date '+%Y-%m-%d %H:%M:%S')] [$1] $2" >> "$LOG"; }
 mkdir -p /var/log/turing
-
 [ ! -f "$CONFIG" ] && log ERROR "Config $CONFIG not found" && exit 1
-source $CONFIG
+source "$CONFIG"
 log INFO "Coordinator v$VERSION fleet=$FLEET_SIZE starting"
-
 JOB=1
 while true; do
     log INFO "Job #$JOB -> $FLEET_SIZE nodes"
     JOB=$((JOB+1))
-    sleep ${DISPATCH_INTERVAL:-10}
+    sleep "${DISPATCH_INTERVAL:-10}"
 done

@@ -1,13 +1,32 @@
 #!/bin/sh
 set -e
-# Create system user (idempotent)
-if ! id -u turing >/dev/null 2>&1; then
-  useradd -r -s /bin/false -d /nonexistent -c 'Turing Service' turing
+
+# Create group first (idempotent)
+if ! getent group turing >/dev/null 2>&1; then
+    groupadd -r turing
+    echo "Created turing group"
 fi
+
+# Create user with proper group (idempotent)
+if ! id -u turing >/dev/null 2>&1; then
+    useradd -r -s /bin/false -d /nonexistent -c 'Turing Service' -g turing turing
+    echo "Created turing user"
+fi
+
+# Now safe to use turing:turing
 mkdir -p /var/log/turing
 chown turing:turing /var/log/turing
 chmod 750 /var/log/turing
-systemctl daemon-reload
-systemctl enable turing-coordinator
-systemctl start turing-coordinator
-echo 'turing-coordinator installed and running.'
+
+# Only run systemd commands if systemd is available (not in containers)
+if command -v systemctl >/dev/null 2>&1 && [ -d /run/systemd/system ]; then
+    systemctl daemon-reload
+    systemctl enable turing-coordinator
+    if systemctl start turing-coordinator 2>/dev/null; then
+        echo "Service started successfully"
+    fi
+else
+    echo "Note: systemd not available (container environment), skipping service start"
+fi
+
+echo 'turing-coordinator installed successfully'

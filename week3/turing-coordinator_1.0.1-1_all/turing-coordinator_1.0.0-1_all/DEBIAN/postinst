@@ -1,14 +1,13 @@
 #!/bin/sh
 set -e
 
-# CRITICAL: Create user and group BEFORE trying to use them
-# This was the bug that broke the original installation!
-
-if ! getent group turing >/dev/null; then
+# Create group first (idempotent)
+if ! getent group turing >/dev/null 2>&1; then
     groupadd -r turing
     echo "Created turing group"
 fi
 
+# Create user with proper group (idempotent)
 if ! id -u turing >/dev/null 2>&1; then
     useradd -r -s /bin/false -d /nonexistent -c 'Turing Service' -g turing turing
     echo "Created turing user"
@@ -22,9 +21,13 @@ chmod 750 /var/log/turing
 systemctl daemon-reload
 systemctl enable turing-coordinator
 
-# Only start if not in chroot (for build environments)
+# Start only if not in container/chroot
 if [ -z "${DEBIAN_FRONTEND}" ] || [ "$DEBIAN_FRONTEND" != "noninteractive" ]; then
-    systemctl start turing-coordinator || echo "Service start failed (may be containerized environment)"
+    if systemctl start turing-coordinator 2>/dev/null; then
+        echo "Service started successfully"
+    else
+        echo "Note: Service start skipped (may be containerized)"
+    fi
 fi
 
 echo 'turing-coordinator installed successfully'
