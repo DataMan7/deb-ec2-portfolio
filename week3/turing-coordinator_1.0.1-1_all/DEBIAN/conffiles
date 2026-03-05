@@ -1,1 +1,2 @@
 /etc/turing/coordinator.conf
+/etc/logrotate.d/turing-coordinator

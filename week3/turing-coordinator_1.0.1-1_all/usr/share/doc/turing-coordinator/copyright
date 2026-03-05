@@ -1,0 +1,7 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: turing-coordinator
+Source: https://turing.com/coordinator
+
+Files: *
+Copyright: 2026 Turing Inc.
+License: Proprietary
